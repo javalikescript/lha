@@ -70,7 +70,7 @@ var toaster = new Vue({
         var self = this;
         setTimeout(function () {
           self.show = false;
-        }, duration || 3000)
+        }, duration || 3000);
       }
     }
   }
@@ -127,12 +127,16 @@ var app = new Vue({
     },
     back: function() {
       window.history.back();
+      return new Promise(function(resolve, reject) {
+        this.onNextHashchange = resolve;
+        setTimeout(reject, 1500);
+      }.bind(this));
     },
     openDialog: function(id) {
       this.toPage('dialog', id);
     },
     closeDialog: function() {
-      this.back();
+      return this.back();
     },
     revertPath: function() {
       if (this.path) {
@@ -159,6 +163,10 @@ var app = new Vue({
       }
     },
     onHashchange: function(path, force) {
+      if (typeof this.onNextHashchange === 'function') {
+        setTimeout(this.onNextHashchange);
+        this.onNextHashchange = null;
+      }
       if (this.path && path === this.path) {
         return;
       }
@@ -529,37 +537,59 @@ var menu = new Vue({
   }
 });
 
+function dialogCreateCallback(dialog) {
+  dialog.opened = true;
+  return new Promise(function(resolve, reject) {
+    dialog.callback = function(reason, value) {
+      console.log('dialog ended ' + (reason || 'ok'));
+      if (reason) {
+        reject(reason);
+      } else {
+        resolve(value);
+      }
+    };
+  });
+}
+function dialogOnBeforeHide() {
+  this.message = 'Nothing here';
+  if (this.opened && this.callback) {
+    this.callback('cancelled');
+    this.opened = false;
+  }
+  this.callback = null;
+}
+function dialogOnConfirm() {
+  var callback = this.callback;
+  this.callback = null;
+  this.opened = false;
+  var r;
+  if (typeof this.getResult === 'function') {
+    r = this.getResult();
+  }
+  app.closeDialog().then(function() {
+    if (callback) {
+      callback(undefined, r);
+    }
+  });
+}
+
 /************************************************************
  * Confirmation
  ************************************************************/
 var confirmation = new Vue({
   el: '#confirmation',
   data: {
-    message: ''
+    message: '',
+    opened: false
   },
   methods: {
     ask: function(message) {
       this.message = message || 'Are you sure?';
       app.openDialog('confirmation');
-      return new Promise(function(resolve, reject) {
-        this.apply = function(confirm) {
-          if (confirm) {
-            resolve();
-          } else {
-            reject('canceled');
-          }
-        };
-      }.bind(this));
+      return dialogCreateCallback(this);
     },
-    onBeforeHide: function() {
-      this.message = 'Nothing here';
-      this.apply(false);
-    },
-    apply: function() {},
-    onConfirm: function() {
-      this.apply(true);
-      app.closeDialog();
-    }
+    onBeforeHide: dialogOnBeforeHide,
+    onConfirm: dialogOnConfirm
   }
 });
 
@@ -571,7 +601,9 @@ var promptDialog = new Vue({
   data: {
     message: 'Nothing here',
     schema: false,
-    value: ''
+    opened: false,
+    wrapped: false,
+    value: []
   },
   methods: {
     ask: function(schema, message) {
@@ -585,7 +617,7 @@ var promptDialog = new Vue({
           type: 'string'
         };
       }
-      var wrapped = false;
+      this.wrapped = false;
       if (schema.type === 'object') {
         this.schema = schema;
         this.value = {};
@@ -599,31 +631,17 @@ var promptDialog = new Vue({
           minItems: 1
         }
         this.value = [];
-        wrapped = true;
+        this.wrapped = true;
       }
       this.message = message || 'Value?';
       app.openDialog('prompt');
-      var self = this;
-      return new Promise(function(resolve, reject) {
-        self.apply = function(confirm) {
-          if (confirm) {
-            resolve(wrapped ? self.value[0] : self.value);
-          } else {
-            reject('canceled');
-          }
-        };
-      });
+      return dialogCreateCallback(this);
     },
-    onBeforeHide: function() {
-      this.message = 'Nothing here';
-      this.schema = false;
-      this.apply(false);
+    getResult: function() {
+      return this.wrapped ? this.value[0] : this.value;
     },
-    apply: function() {},
-    onConfirm: function() {
-      app.closeDialog();
-      this.apply(true);
-    }
+    onBeforeHide: dialogOnBeforeHide,
+    onConfirm: dialogOnConfirm
   }
 });
 
