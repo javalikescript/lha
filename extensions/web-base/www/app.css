@@ -376,6 +376,10 @@ article.tiles, .tile-container {
 .theme_black .tile {
   border-color: slategrey;
 }
+.tile.droppable {
+  background-color: rgba(0, 128, 0, 0.15);
+  border-color: #4caf50;
+}
 .tile-width {
   width: 36.5rem;
 }

@@ -48,7 +48,9 @@ define(['./web-notes.xml', './web-note.xml', './web-draw.xml'], function(notesTe
     template: notesTemplate,
     data: {
       notes: [],
-      path: ''
+      path: '',
+      draggedNote: null,
+      dropTarget: null
     },
     methods: {
       onShow: function(path) {
@@ -56,6 +58,8 @@ define(['./web-notes.xml', './web-note.xml', './web-draw.xml'], function(notesTe
           path = '';
         }
         this.path = path;
+        this.draggedNote = null;
+        this.dropTarget = null;
         return fetch(NOTES_PATH + path, {
           headers: {
             "Accept": 'application/json'
@@ -73,7 +77,7 @@ define(['./web-notes.xml', './web-note.xml', './web-draw.xml'], function(notesTe
             });
           }
           if (path === '' && app.user && app.user.logged) {
-            notes.push({name: 'me', type: 'dir'});
+            notes.push({name: 'me', type: 'dir', virtual: true});
           }
           notes.sort(compareNotes);
           this.notes = notes;
@@ -127,6 +131,88 @@ define(['./web-notes.xml', './web-note.xml', './web-draw.xml'], function(notesTe
           });
         }.bind(this)).catch(function(reason) {
           toaster.toast('Fail to create note, ' + reason);
+        });
+      },
+      onDragStart: function(note, event) {
+        if (!note || note.virtual || !note.name) {
+          if (event && event.preventDefault) {
+            event.preventDefault();
+          }
+          return;
+        }
+        this.draggedNote = note;
+        this.dropTarget = null;
+        if (event && event.dataTransfer) {
+          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.setData('text/plain', note.name);
+        }
+      },
+      onDragEnd: function() {
+        this.draggedNote = null;
+        this.dropTarget = null;
+      },
+      canDrop: function(note, draggedNote) {
+        if (draggedNote === undefined) {
+          draggedNote = this.draggedNote;
+        }
+        return !!(draggedNote && note && note.type === 'dir' && !note.virtual && note.name !== draggedNote.name);
+      },
+      onDragEnter: function(note, event) {
+        if (!this.canDrop(note)) {
+          return;
+        }
+        if (event && event.preventDefault) {
+          event.preventDefault();
+        }
+        this.dropTarget = note;
+      },
+      onDragOver: function(note, event) {
+        if (!this.canDrop(note)) {
+          return;
+        }
+        if (event && event.preventDefault) {
+          event.preventDefault();
+        }
+        if (event && event.dataTransfer) {
+          event.dataTransfer.dropEffect = 'move';
+        }
+        this.dropTarget = note;
+      },
+      onDragLeave: function(note, event) {
+        if (this.dropTarget !== note) {
+          return;
+        }
+        if (event && event.currentTarget && event.relatedTarget && event.currentTarget.contains && event.currentTarget.contains(event.relatedTarget)) {
+          return;
+        }
+        this.dropTarget = null;
+      },
+      onDrop: function(note, event) {
+        if (event && event.preventDefault) {
+          event.preventDefault();
+        }
+        if (event && event.stopPropagation) {
+          event.stopPropagation();
+        }
+        var draggedNote = this.draggedNote;
+        this.draggedNote = null;
+        this.dropTarget = null;
+        if (!this.canDrop(note, draggedNote)) {
+          return;
+        }
+        var sourcePath = this.path + draggedNote.name;
+        var destinationPath = this.path + note.name + '/' + draggedNote.name;
+        return fetch(NOTES_PATH + sourcePath, {
+          method: 'MOVE',
+          headers: {
+            destination: NOTES_PATH + destinationPath,
+            'If-None-Match': '*'
+          }
+        }).then(rejectIfNotOk).then(function() {
+          toaster.toast('Note moved');
+          return this.onRefresh();
+        }.bind(this)).catch(function(reason) {
+          toaster.toast('Fail to move note, ' + reason);
         });
       },
       onDelete: function() {

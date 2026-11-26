@@ -9,7 +9,7 @@
     <button v-on:click="onRefresh()" title="Refresh"><i class="fas fa-sync"></i></button>
   </template>
   <article class="tiles">
-    <div class="tile" v-on:click="openNote(note)" v-for="note in notes">
+    <div class="tile" v-for="note in notes" draggable="true" v-on:click="openNote(note)" v-on:dragstart="onDragStart(note, $event)" v-on:dragend="onDragEnd" v-on:dragenter="onDragEnter(note, $event)" v-on:dragover="onDragOver(note, $event)" v-on:dragleave="onDragLeave(note, $event)" v-on:drop="onDrop(note, $event)" v-bind:class="{ droppable: dropTarget === note }">
       <p>{{ note.name }}</p>
       <p class="tile-value">
         <i v-if="note.type === 'dir'" class="fas fa-folder"></i>
