@@ -34,10 +34,9 @@ define(['./users.xml'], function(loginTemplate) {
           },
           body: body
         }).then(assertIsOk).then(function() {
-          window.history.back();
-          setTimeout(function() {
+          app.back().finally(function() {
             window.location.reload();
-          }, 100);
+          });
         });
       },
       logout: function() {

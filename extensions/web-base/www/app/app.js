@@ -566,7 +566,7 @@ function dialogOnConfirm() {
   if (typeof this.getResult === 'function') {
     r = this.getResult();
   }
-  app.closeDialog().then(function() {
+  app.closeDialog().finally(function() {
     if (callback) {
       callback(undefined, r);
     }
