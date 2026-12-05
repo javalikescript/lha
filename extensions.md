@@ -10,6 +10,7 @@ Available core extensions are:
 * [ConBee II](https://github.com/javalikescript/lha/blob/master/extensions/conbee-2/readme.md), Dresden elektronik [ConBee](https://phoscon.de/en/conbee) REST API  
 * [Philips Hue V2](https://github.com/javalikescript/lha/blob/master/extensions/hue-v2/readme.md), [Hue](https://www.philips-hue.com/) Bridge REST API  
 * [Z-Wave JS WS](https://github.com/javalikescript/lha/blob/master/extensions/zwave-js-ws/readme.md), [Z-Wave JS](https://github.com/zwave-js) API  
+* [Zigbee2MQTT](https://github.com/javalikescript/lha/blob/master/extensions/zigbee2mqtt/readme.md), [Zigbee2MQTT](https://www.zigbee2mqtt.io/) API over MQTT  
 * MQTT Broker, provides a light [MQTT](https://mqtt.org/) message broker
 * [Generic](https://github.com/javalikescript/lha/blob/master/extensions/generic/readme.md)  
 * Web Chart  

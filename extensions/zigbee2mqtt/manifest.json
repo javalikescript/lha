@@ -1,0 +1,24 @@
+{
+  "name": "Zigbee2MQTT",
+  "description": "Zigbee2MQTT integration over MQTT",
+  "version": "0.1",
+  "script": "zigbee2mqtt.lua",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "url": {
+        "title": "The MQTT broker URL",
+        "type": "string",
+        "pattern": "^tcp://.+:%d+$",
+        "required": true,
+        "default": "tcp://localhost:1883"
+      },
+      "baseTopic": {
+        "title": "The Zigbee2MQTT base topic",
+        "type": "string",
+        "required": true,
+        "default": "zigbee2mqtt"
+      }
+    }
+  }
+}

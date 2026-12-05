@@ -1,0 +1,233 @@
+{
+  "title": "${friendly_name}",
+  "description": "${definition/description} (${definition/vendor})",
+  "devices": [
+    {
+      "model": "E1743",
+      "vendor": "IKEA",
+      "capabilities": ["PushButton"],
+      "properties": [
+        "$ref:/property/battery",
+        "$ref:/property/action",
+        "$ref:/property/linkquality"
+      ]
+    },
+    {
+      "model": "WSDCGQ11LM",
+      "vendor": "Aqara",
+      "capabilities": ["TemperatureSensor", "HumiditySensor", "BarometricPressureSensor"],
+      "properties": [
+        "$ref:/property/batterySensor",
+        "$ref:/property/temperature",
+        "$ref:/property/humidity",
+        "$ref:/property/pressure",
+        "$ref:/property/voltage",
+        "$ref:/property/linkquality"
+      ]
+    },
+    {
+      "model": "ZLinky_TIC",
+      "vendor": "LiXee",
+      "capabilities": ["EnergyMonitor", "Alarm"],
+      "properties": [
+        "$ref:/property/tariffPeriod",
+        "$ref:/property/energy",
+        "$ref:/property/meterSerial",
+        "$ref:/property/availablePower",
+        "$ref:/property/power",
+        "$ref:/property/tariff",
+        "$ref:/property/motorState",
+        "$ref:/property/current",
+        "$ref:/property/maxCurrent",
+        "$ref:/property/alarm",
+        "$ref:/property/linkquality"
+      ]
+    }
+  ],
+  "property": {
+    "battery": {
+      "key": "battery",
+      "name": "battery",
+      "get": true
+    },
+    "batterySensor": {
+      "key": "battery",
+      "name": "battery",
+      "get": false
+    },
+    "action": {
+      "key": "action",
+      "name": "action",
+      "metadata": "$ref:/metadata/action",
+      "get": false
+    },
+    "linkquality": {
+      "key": "linkquality",
+      "name": "linkquality",
+      "metadata": "$ref:/metadata/linkquality",
+      "get": false
+    },
+    "temperature": {
+      "key": "temperature",
+      "name": "temperature",
+      "get": false
+    },
+    "humidity": {
+      "key": "humidity",
+      "name": "humidity",
+      "get": false
+    },
+    "pressure": {
+      "key": "pressure",
+      "name": "pressure",
+      "get": false
+    },
+    "voltage": {
+      "key": "voltage",
+      "name": "voltage",
+      "metadata": "$ref:/metadata/voltage",
+      "get": false
+    },
+    "tariffPeriod": {
+      "key": "active_register_tier_delivered",
+      "name": "tariffPeriod",
+      "metadata": "$ref:/metadata/tariffPeriod",
+      "get": false
+    },
+    "energy": {
+      "key": "current_summ_delivered",
+      "name": "energy",
+      "metadata": "$ref:/metadata/energy",
+      "get": false
+    },
+    "meterSerial": {
+      "key": "meter_serial_number",
+      "name": "meterSerial",
+      "metadata": "$ref:/metadata/meterSerial",
+      "get": false
+    },
+    "availablePower": {
+      "key": "available_power",
+      "name": "availablePower",
+      "metadata": "$ref:/metadata/availablePower",
+      "get": false
+    },
+    "power": {
+      "key": "apparent_power",
+      "name": "power",
+      "metadata": "$ref:/metadata/power",
+      "get": false
+    },
+    "tariff": {
+      "key": "current_tarif",
+      "name": "tariff",
+      "metadata": "$ref:/metadata/tariff",
+      "get": false
+    },
+    "motorState": {
+      "key": "MOTDETAT",
+      "name": "motorState",
+      "metadata": "$ref:/metadata/motorState",
+      "get": false
+    },
+    "current": {
+      "key": "rms_current",
+      "name": "current",
+      "get": false
+    },
+    "maxCurrent": {
+      "key": "rms_current_max",
+      "name": "maxCurrent",
+      "metadata": "$ref:/metadata/maxCurrent",
+      "get": false
+    },
+    "alarm": {
+      "key": "warn_d_p_s",
+      "name": "alarm",
+      "adapter": "$lua:return value ~= 0",
+      "get": false
+    }
+  },
+  "metadata": {
+    "action": {
+      "type": "string",
+      "title": "Action",
+      "description": "Triggered action",
+      "readOnly": true
+    },
+    "linkquality": {
+      "@type": "LevelProperty",
+      "type": "number",
+      "title": "Linkquality",
+      "description": "Link quality (signal strength)",
+      "minimum": 0,
+      "maximum": 255,
+      "unit": "lqi",
+      "readOnly": true
+    },
+    "voltage": {
+      "@type": "LevelProperty",
+      "type": "number",
+      "title": "Voltage",
+      "description": "Voltage of the battery in millivolts",
+      "unit": "millivolt",
+      "readOnly": true
+    },
+    "tariffPeriod": {
+      "type": "string",
+      "title": "PTEC",
+      "description": "Current pricing period",
+      "readOnly": true
+    },
+    "energy": {
+      "@type": "LevelProperty",
+      "type": "number",
+      "title": "BASE",
+      "description": "Base index",
+      "unit": "kilowatthour",
+      "readOnly": true
+    },
+    "meterSerial": {
+      "type": "string",
+      "title": "ADCO",
+      "description": "Serial Number",
+      "readOnly": true
+    },
+    "availablePower": {
+      "@type": "CurrentProperty",
+      "type": "number",
+      "title": "ISOUSC",
+      "description": "Subscribed intensity level",
+      "unit": "ampere",
+      "readOnly": true
+    },
+    "power": {
+      "@type": "ApparentPowerProperty",
+      "type": "number",
+      "title": "PAPP",
+      "description": "Apparent power",
+      "unit": "voltampere",
+      "readOnly": true
+    },
+    "tariff": {
+      "type": "string",
+      "title": "OPTARIF",
+      "description": "Tarif option",
+      "readOnly": true
+    },
+    "motorState": {
+      "type": "string",
+      "title": "MOTDETAT",
+      "description": "Meter Status Word",
+      "readOnly": true
+    },
+    "maxCurrent": {
+      "@type": "CurrentProperty",
+      "type": "number",
+      "title": "IMAX",
+      "description": "RMS current peak",
+      "unit": "ampere",
+      "readOnly": true
+    }
+  }
+}
