@@ -8,8 +8,7 @@
       "capabilities": ["PushButton"],
       "properties": [
         "$ref:/property/battery",
-        "$ref:/property/action",
-        "$ref:/property/linkquality"
+        "$ref:/property/action"
       ]
     },
     {
@@ -17,12 +16,10 @@
       "vendor": "Aqara",
       "capabilities": ["TemperatureSensor", "HumiditySensor", "BarometricPressureSensor"],
       "properties": [
-        "$ref:/property/batterySensor",
+        "$ref:/property/battery",
         "$ref:/property/temperature",
         "$ref:/property/humidity",
-        "$ref:/property/pressure",
-        "$ref:/property/voltage",
-        "$ref:/property/linkquality"
+        "$ref:/property/pressure"
       ]
     },
     {
@@ -32,120 +29,75 @@
       "properties": [
         "$ref:/property/tariffPeriod",
         "$ref:/property/energy",
-        "$ref:/property/meterSerial",
-        "$ref:/property/availablePower",
-        "$ref:/property/power",
+        "$ref:/property/isousc",
         "$ref:/property/tariff",
-        "$ref:/property/motorState",
-        "$ref:/property/current",
         "$ref:/property/maxCurrent",
-        "$ref:/property/alarm",
-        "$ref:/property/linkquality"
+        "$ref:/property/power",
+        "$ref:/property/current",
+        "$ref:/property/alarm"
       ]
     }
   ],
   "property": {
     "battery": {
       "key": "battery",
-      "name": "battery",
-      "get": true
-    },
-    "batterySensor": {
-      "key": "battery",
-      "name": "battery",
-      "get": false
+      "name": "battery"
     },
     "action": {
       "key": "action",
       "name": "action",
-      "metadata": "$ref:/metadata/action",
-      "get": false
-    },
-    "linkquality": {
-      "key": "linkquality",
-      "name": "linkquality",
-      "metadata": "$ref:/metadata/linkquality",
-      "get": false
+      "metadata": "$ref:/metadata/action"
     },
     "temperature": {
       "key": "temperature",
-      "name": "temperature",
-      "get": false
+      "name": "temperature"
     },
     "humidity": {
       "key": "humidity",
-      "name": "humidity",
-      "get": false
+      "name": "humidity"
     },
     "pressure": {
       "key": "pressure",
-      "name": "pressure",
-      "get": false
-    },
-    "voltage": {
-      "key": "voltage",
-      "name": "voltage",
-      "metadata": "$ref:/metadata/voltage",
-      "get": false
+      "name": "pressure"
     },
     "tariffPeriod": {
       "key": "active_register_tier_delivered",
       "name": "tariffPeriod",
-      "metadata": "$ref:/metadata/tariffPeriod",
-      "get": false
+      "metadata": "$ref:/metadata/tariffPeriod"
     },
     "energy": {
       "key": "current_summ_delivered",
       "name": "energy",
-      "metadata": "$ref:/metadata/energy",
-      "get": false
+      "metadata": "$ref:/metadata/energy"
     },
-    "meterSerial": {
-      "key": "meter_serial_number",
-      "name": "meterSerial",
-      "metadata": "$ref:/metadata/meterSerial",
-      "get": false
-    },
-    "availablePower": {
+    "isousc": {
       "key": "available_power",
-      "name": "availablePower",
-      "metadata": "$ref:/metadata/availablePower",
-      "get": false
+      "name": "isousc",
+      "metadata": "$ref:/metadata/isousc"
     },
     "power": {
       "key": "apparent_power",
       "name": "power",
-      "metadata": "$ref:/metadata/power",
-      "get": false
+      "metadata": "$ref:/metadata/power"
     },
     "tariff": {
       "key": "current_tarif",
       "name": "tariff",
-      "metadata": "$ref:/metadata/tariff",
-      "get": false
-    },
-    "motorState": {
-      "key": "MOTDETAT",
-      "name": "motorState",
-      "metadata": "$ref:/metadata/motorState",
-      "get": false
+      "metadata": "$ref:/metadata/tariff"
     },
     "current": {
       "key": "rms_current",
-      "name": "current",
-      "get": false
+      "name": "current"
     },
     "maxCurrent": {
       "key": "rms_current_max",
       "name": "maxCurrent",
-      "metadata": "$ref:/metadata/maxCurrent",
-      "get": false
+      "metadata": "$ref:/metadata/maxCurrent"
     },
     "alarm": {
       "key": "warn_d_p_s",
       "name": "alarm",
-      "adapter": "$lua:return value ~= 0",
-      "get": false
+      "adapter": "$lua:return value ~= 0"
     }
   },
   "metadata": {
@@ -153,24 +105,6 @@
       "type": "string",
       "title": "Action",
       "description": "Triggered action",
-      "readOnly": true
-    },
-    "linkquality": {
-      "@type": "LevelProperty",
-      "type": "number",
-      "title": "Linkquality",
-      "description": "Link quality (signal strength)",
-      "minimum": 0,
-      "maximum": 255,
-      "unit": "lqi",
-      "readOnly": true
-    },
-    "voltage": {
-      "@type": "LevelProperty",
-      "type": "number",
-      "title": "Voltage",
-      "description": "Voltage of the battery in millivolts",
-      "unit": "millivolt",
       "readOnly": true
     },
     "tariffPeriod": {
@@ -187,13 +121,7 @@
       "unit": "kilowatthour",
       "readOnly": true
     },
-    "meterSerial": {
-      "type": "string",
-      "title": "ADCO",
-      "description": "Serial Number",
-      "readOnly": true
-    },
-    "availablePower": {
+    "isousc": {
       "@type": "CurrentProperty",
       "type": "number",
       "title": "ISOUSC",
@@ -213,12 +141,6 @@
       "type": "string",
       "title": "OPTARIF",
       "description": "Tarif option",
-      "readOnly": true
-    },
-    "motorState": {
-      "type": "string",
-      "title": "MOTDETAT",
-      "description": "Meter Status Word",
       "readOnly": true
     },
     "maxCurrent": {

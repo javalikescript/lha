@@ -19,7 +19,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
       utils = utils,
       math = math,
     })
-    self.devices = {}
+    self.topics = {}
     self.connected = false
   end
 
@@ -46,19 +46,24 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   --   <base>/<friendly_name>/get  a request to get the device state
   --   <base>/<friendly_name>/availability the device availability as a JSON object
   function zigbee2mqtt:setDevices(devices)
-    self.devices = devices
     local topics = {}
     for _, device in ipairs(devices) do
       local friendlyName = device.friendly_name
       if friendlyName then
         -- a friendly name may contain a slash, so topics are matched by name
-        topics[friendlyName] = {friendlyName = friendlyName, type = 'state'}
-        topics[friendlyName..'/availability'] = {friendlyName = friendlyName, type = 'availability'}
+        topics[friendlyName] = true
       end
     end
     self.topics = topics
     self:publishEvent('devices', devices)
   end
+
+  --[[
+  The access property is a 3-bit bitmask.
+    Bit 1: The property can be found in the published state of this device.
+    Bit 2: The property can be set with a /set command
+    Bit 3: The property can be retrieved with a /get command (when this bit is true, bit 1 will also be true)
+  ]]
 
   function zigbee2mqtt:onMessage(topicName, payload)
     local prefix = self.baseTopic..'/'
@@ -66,32 +71,36 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
       return
     end
     local relative = string.sub(topicName, #prefix + 1)
+    if relative == 'bridge/definitions' or relative == 'bridge/groups' then
+      return
+    end
+    logger:finest('onMessage(%s, %s)', topicName, payload)
+    logger:info('onMessage(%s, #%l)', topicName, payload)
+    local status, message = Exception.pcall(json.decode, payload)
+    if not status then
+      logger:warn('Invalid JSON message, %s', message)
+      return
+    end
+    if type(message) ~= 'table' then
+      logger:warn('Invalid JSON value, %s', type(message))
+      return
+    end
     if relative == 'bridge/devices' then
-      local status, devices = Exception.pcall(json.decode, payload)
-      if status and type(devices) == 'table' then
-        self:setDevices(devices)
-      else
-        logger:warn('Invalid bridge/devices payload: %s', payload)
-      end
+      self:setDevices(message)
     elseif relative == 'bridge/state' then
-      self:publishEvent('bridgeState', payload)
+      self:publishEvent('bridgeState', message)
     elseif relative == 'bridge/event' then
-      local status, event = Exception.pcall(json.decode, payload)
-      if status and type(event) == 'table' then
-        self:publishEvent('bridgeEvent', event)
-      end
+      self:publishEvent('bridgeEvent', message)
+    elseif relative == 'bridge/logging' then
+      logger:finer('%s [%s] %s', message.namespace, message.level, message.message)
     else
-      local entry = self.topics and self.topics[relative]
-      if not entry then
+      local entry = self.topics[relative]
+      if entry then
+        self:publishEvent('state', relative, message)
+      else
         local friendlyName = string.match(relative, '^(.*)/availability$')
         if friendlyName then
-          entry = {friendlyName = friendlyName, type = 'availability'}
-        end
-      end
-      if entry then
-        local status, data = Exception.pcall(json.decode, payload)
-        if status and type(data) == 'table' then
-          self:publishEvent(entry.type, entry.friendlyName, data)
+          self:publishEvent('availability', friendlyName, message)
         end
       end
     end
@@ -162,7 +171,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   function zigbee2mqtt:requestState(friendlyName, mappingDevice)
     local payload = {}
     for _, info in ipairs(mappingDevice and mappingDevice.properties or {}) do
-      if info.key and info.get ~= false then
+      if info.key and info.get then
         payload[info.key] = ''
       end
     end
@@ -175,8 +184,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   function zigbee2mqtt:findDeviceFromDevice(device)
     local definition = device.definition or {}
     for _, mappingDevice in ipairs(self.mapping.devices or {}) do
-      if definition.model == mappingDevice.model
-          and (not mappingDevice.vendor or definition.vendor == mappingDevice.vendor) then
+      if definition.model == mappingDevice.model and (not mappingDevice.vendor or definition.vendor == mappingDevice.vendor) then
         return mappingDevice
       end
     end
