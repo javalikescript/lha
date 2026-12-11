@@ -76,6 +76,9 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
     end
     logger:finest('onMessage(%s, %s)', topicName, payload)
     logger:info('onMessage(%s, #%l)', topicName, payload)
+    if #payload == 0 then
+      return
+    end
     local status, message = Exception.pcall(json.decode, payload)
     if not status then
       logger:warn('Invalid JSON message, %s', message)

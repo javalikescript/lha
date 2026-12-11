@@ -31,7 +31,6 @@
         "$ref:/property/energy",
         "$ref:/property/isousc",
         "$ref:/property/tariff",
-        "$ref:/property/maxCurrent",
         "$ref:/property/power",
         "$ref:/property/current",
         "$ref:/property/alarm"
@@ -89,11 +88,6 @@
       "key": "rms_current",
       "name": "current"
     },
-    "maxCurrent": {
-      "key": "rms_current_max",
-      "name": "maxCurrent",
-      "metadata": "$ref:/metadata/maxCurrent"
-    },
     "alarm": {
       "key": "warn_d_p_s",
       "name": "alarm",
@@ -105,18 +99,26 @@
       "type": "string",
       "title": "Action",
       "description": "Triggered action",
+      "enum": [
+        "on",
+        "off",
+        "brightness_move_up",
+        "brightness_move_down",
+        "brightness_stop"
+      ],
       "readOnly": true
     },
     "tariffPeriod": {
       "type": "string",
-      "title": "PTEC",
-      "description": "Current pricing period",
+      "title": "Current pricing period",
+      "description": "Current pricing period (PTEC)",
+      "configuration": true,
       "readOnly": true
     },
     "energy": {
       "@type": "LevelProperty",
       "type": "number",
-      "title": "BASE",
+      "title": "Base index",
       "description": "Base index",
       "unit": "kilowatthour",
       "readOnly": true
@@ -124,31 +126,25 @@
     "isousc": {
       "@type": "CurrentProperty",
       "type": "number",
-      "title": "ISOUSC",
-      "description": "Subscribed intensity level",
+      "title": "Subscribed intensity level",
+      "description": "Subscribed intensity level (ISOUSC)",
+      "configuration": true,
       "unit": "ampere",
       "readOnly": true
     },
     "power": {
       "@type": "ApparentPowerProperty",
       "type": "number",
-      "title": "PAPP",
-      "description": "Apparent power",
+      "title": "Apparent power",
+      "description": "Apparent power (PAPP)",
       "unit": "voltampere",
       "readOnly": true
     },
     "tariff": {
       "type": "string",
-      "title": "OPTARIF",
-      "description": "Tarif option",
-      "readOnly": true
-    },
-    "maxCurrent": {
-      "@type": "CurrentProperty",
-      "type": "number",
-      "title": "IMAX",
-      "description": "RMS current peak",
-      "unit": "ampere",
+      "title": "Tarif option",
+      "description": "Tarif option (OPTARIF)",
+      "configuration": true,
       "readOnly": true
     }
   }
