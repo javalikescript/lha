@@ -164,6 +164,10 @@ end
 
 local function expand(value, m, ...)
   if type(value) == 'string' then
+    local fp = string.match(value, '^%${([^{}]+)}$')
+    if fp then
+      return tables.getPath(m, fp)
+    end
     return (string.gsub(value, '%${([^{}]+)}', function(p)
       local w = tables.getPath(m, p)
       if w == nil then
