@@ -43,6 +43,7 @@ end
 local function onNodeEvent(event, data)
   logger:fine('onNodeEvent(%s, %T)', event, data)
   -- https://github.com/matter-js/matterjs-server/blob/main/docs/websockets_api.md#events
+  -- Format: [node_id, "endpoint/cluster/attribute", value]
   if event == 'attribute_updated' then
     local id = data[1]
     local thing = thingsMap[id]
@@ -53,10 +54,38 @@ local function onNodeEvent(event, data)
   end
 end
 
+local function getThingId(thing)
+  for id, t in pairs(thingsMap) do
+    if t == thing then
+      return id
+    end
+  end
+end
+
+local function setThingPropertyValue(thing, name, value)
+  local id = getThingId(thing)
+  local function logFailure(reason)
+    logger:warn('Fail to set thing %s (id: %s) property "%s" to value "%s" due to "%s"', thing, id, name, value, reason)
+  end
+  if id then
+    local device = deviceMap[id]
+    if device then
+      matterJs:writeAttribute(device, id, name, value):next(function()
+        thing:updatePropertyValue(name, value)
+      end, logFailure)
+      return
+    end
+  end
+  logFailure('thing or bridge not available')
+  thing:updatePropertyValue(name, value)
+end
+
 extension:subscribeEvent('things', function()
   logger:info('Looking for things')
   thingsMap = extension:getThingsByDiscoveryKey()
-  --for _, thing in pairs(thingsMap) do; thing.setPropertyValue = setThingPropertyValue; end
+  for _, thing in pairs(thingsMap) do
+    thing.setPropertyValue = setThingPropertyValue
+  end
 end)
 
 extension:subscribeEvent('poll', function()

@@ -189,20 +189,53 @@ return require('jls.lang.class').create(function(matterJs)
   end
 
   function matterJs:updateThing(thing, device, node)
-    logger:finest('updateThing(%s, %t, %t)', thing, device, node)
-    for _, info in ipairs(device.properties) do
-      local value = utils.expand(info.value, node)
-      if utils.isValue(value) then
-        if info.adapter then
-          value = info.adapter(value)
+    logger:finer('updateThing(%s, %t, %t)', thing, device, node)
+    if node.attributes then
+      for _, info in ipairs(device.properties) do
+        if info.path then
+          local value = node.attributes[info.path]
           if utils.isValue(value) then
-            thing:updatePropertyValue(info.name, value)
+            if info.adapter then
+              value = info.adapter(value)
+              if utils.isValue(value) then
+                thing:updatePropertyValue(info.name, value)
+              end
+            else
+              thing:updatePropertyValue(info.name, value)
+            end
+            return
           end
-        else
-          thing:updatePropertyValue(info.name, value)
         end
       end
     end
+  end
+
+  function matterJs:writeAttribute(device, nodeId, name, value)
+    logger:finer('writeAttribute(%t, %s, %s, %s)', device, nodeId, name, value)
+    for _, info in ipairs(device.properties) do
+      if info.name == name then
+        if info.commandAdapter then
+          local endpointId, clusterId = string.match(info.path, '(%d+)/(%d+)/(%d+)')
+          local commandName = info.commandAdapter(value)
+          if endpointId and utils.isValue(value) then
+            return self:sendWebSocket('device_command', {
+              node_id= nodeId,
+              endpoint_id = tonumber(endpointId),
+              cluster_id = tonumber(clusterId),
+              command_name = commandName,
+              payload = {}
+            })
+          end
+        else
+          return self:sendWebSocket('write_attribute', {
+            node_id = nodeId,
+            attribute_path = info.path,
+            value = value
+          })
+        end
+      end
+    end
+    return Promise.reject(string.format('cannot set value "%s" for node id "%s"', name, nodeId))
   end
 
 end)

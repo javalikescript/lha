@@ -22,7 +22,7 @@ Start Matter server in background.
 mkdir $HOME/matter-data
 docker run -d --name matterjs-server --restart unless-stopped \
 -v $HOME/matter-data:/data --network=host \
--v /run/dbus:/run/dbus:ro -e NOBLE_BINDINGS=dbus -e BLUETOOTH_ADAPTER=0 \
+-v /run/dbus:/run/dbus:ro -e NOBLE_BINDINGS=dbus -e BLUETOOTH_ADAPTER=0 -e ENABLE_TIME_SYNC=true \
 ghcr.io/matter-js/matterjs-server:stable
 ```
 

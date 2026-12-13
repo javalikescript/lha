@@ -8,18 +8,21 @@
       "capabilities": ["HumiditySensor", "TemperatureSensor"],
       "properties": [
         {
-          "clusterId": 1026,
-          "value": "$lua:local v = value.attributes['1/1026/0']; return v and v/100",
+          "path": "1/1026/0",
+          "adapter": "$ref:/adapters/divideBy100",
           "name": "temperature"
         },
         {
-          "clusterId": 1029,
-          "value": "$lua:local v = value.attributes['2/1029/0']; return v and v/100",
+          "path": "2/1029/0",
+          "adapter": "$ref:/adapters/divideBy100",
           "name": "humidity"
         }
       ]
     }
   ],
+  "adapters": {
+    "divideBy100": "$lua:return value / 100"
+  },
   "manufacturer": {
     "Ikea": 4476
   }
