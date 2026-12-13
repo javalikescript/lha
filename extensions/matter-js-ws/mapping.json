@@ -18,6 +18,43 @@
           "name": "humidity"
         }
       ]
+    },
+    {
+      "vendorId": "$ref:/manufacturer/Ikea",
+      "productId": 12289,
+      "capabilities": ["HumiditySensor", "TemperatureSensor"],
+      "properties": [
+        {
+          "path": "1/6/0",
+          "commandAdapter": "$lua:return value and 'on' or 'off'",
+          "name": "on"
+        },
+        {
+          "path": "1/91/0",
+          "name": "airQuality",
+          "metadata": "$ref:/metadata/airQuality"
+        },
+        {
+          "path": "1/1026/0",
+          "adapter": "$ref:/adapters/divideBy100",
+          "name": "temperature"
+        },
+        {
+          "path": "1/1029/0",
+          "adapter": "$ref:/adapters/divideBy100",
+          "name": "humidity"
+        },
+        {
+          "path": "1/1037/0",
+          "name": "co2",
+          "metadata": "$ref:/metadata/co2"
+        },
+        {
+          "path": "1/1066/0",
+          "name": "pm25",
+          "metadata": "$ref:/metadata/pm25"
+        }
+      ]
     }
   ],
   "adapters": {
@@ -25,5 +62,28 @@
   },
   "manufacturer": {
     "Ikea": 4476
+  },
+  "metadata": {
+    "airQuality": {
+      "@type": "LevelProperty",
+      "type": "number",
+      "title": "Air Quality",
+      "description": "Air Quality from good to extremely poor (1 to 6)",
+      "readOnly": true
+    },
+    "co2": {
+      "@type": "LevelProperty",
+      "type": "number",
+      "title": "CO2",
+      "description": "CO2 Concentration in part per million (PPM) good under 1000",
+      "readOnly": true
+    },
+    "pm25": {
+      "@type": "LevelProperty",
+      "type": "number",
+      "title": "PM 2.5",
+      "description": "Particulate matter (μg/m3) good under 15",
+      "readOnly": true
+    }
   }
 }
