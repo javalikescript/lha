@@ -216,14 +216,14 @@ return require('jls.lang.class').create(function(matterJs)
       if info.name == name then
         if info.commandAdapter then
           local endpointId, clusterId = string.match(info.path, '(%d+)/(%d+)/(%d+)')
-          local commandName = info.commandAdapter(value)
+          local commandName, payload = info.commandAdapter(value)
           if endpointId and utils.isValue(value) then
             return self:sendWebSocket('device_command', {
               node_id= nodeId,
               endpoint_id = tonumber(endpointId),
               cluster_id = tonumber(clusterId),
               command_name = commandName,
-              payload = {}
+              payload = payload or {}
             })
           end
         else

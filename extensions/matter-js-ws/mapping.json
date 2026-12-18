@@ -21,12 +21,42 @@
     },
     {
       "vendorId": "$ref:/manufacturer/Ikea",
+      "productId": 4096,
+      "capabilities": ["OnOffSwitch"],
+      "properties": [
+        {
+          "path": "1/6/0",
+          "commandAdapter": "$ref:/adapters/onOff",
+          "name": "on"
+        }
+      ]
+    },
+    {
+      "vendorId": "$ref:/manufacturer/Ikea",
+      "productId": 36865,
+      "capabilities": ["OnOffSwitch", "DimmableLight"],
+      "properties": [
+        {
+          "path": "1/6/0",
+          "commandAdapter": "$ref:/adapters/onOff",
+          "name": "on"
+        },
+        {
+          "path": "1/8/0",
+          "adapter": "$ref:/adapters/level",
+          "commandAdapter": "$ref:/adapters/moveToLevel",
+          "name": "brightness"
+        }
+      ]
+    },
+    {
+      "vendorId": "$ref:/manufacturer/Ikea",
       "productId": 12289,
       "capabilities": ["HumiditySensor", "TemperatureSensor"],
       "properties": [
         {
           "path": "1/6/0",
-          "commandAdapter": "$lua:return value and 'on' or 'off'",
+          "commandAdapter": "$ref:/adapters/onOff",
           "name": "on"
         },
         {
@@ -58,7 +88,10 @@
     }
   ],
   "adapters": {
-    "divideBy100": "$lua:return value / 100"
+    "divideBy100": "$lua:return value / 100",
+    "onOff": "$lua:return value and 'on' or 'off'",
+    "level": "$lua:return value * 100 // 255",
+    "moveToLevel": "$lua:return 'MoveToLevel', {level = value * 255 // 100, transitionTime = 0, optionsMask = {}, optionsOverride = {}}"
   },
   "manufacturer": {
     "Ikea": 4476

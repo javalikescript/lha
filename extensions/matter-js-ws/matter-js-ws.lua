@@ -41,7 +41,7 @@ local function onNodes(nodes)
 end
 
 local function onNodeEvent(event, data)
-  logger:fine('onNodeEvent(%s, %T)', event, data)
+  logger:finer('onNodeEvent(%s, %T)', event, data)
   -- https://github.com/matter-js/matterjs-server/blob/main/docs/websockets_api.md#events
   -- Format: [node_id, "endpoint/cluster/attribute", value]
   if event == 'attribute_updated' then
