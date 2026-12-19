@@ -60,11 +60,6 @@ return require('jls.lang.class').create(function(matterJs)
   function matterJs:startListeningWebSocket()
     return self:sendWebSocket('start_listening'):next(function(result)
       logger:info('start_listening found %l nodes', result)
-      if self.dumpNodes then
-        local filename = 'matterjs-nodes.json'
-        logger:info('dumping nodes in file %s', filename)
-        File:new(filename):write(json.stringify(result, 2))
-      end
       return result
     end)
   end

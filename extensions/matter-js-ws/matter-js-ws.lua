@@ -113,6 +113,11 @@ extension:subscribeEvent('startup', function()
   end):next(function(nodes)
     logger:info('Connected')
     onNodes(nodes)
+    if config.dumpNodes then
+      local filename = 'matterjs-nodes.json'
+      logger:info('dumping nodes in file %s', filename)
+      File:new(filename):write(json.stringify(nodes, 2))
+    end
   end)
 end)
 

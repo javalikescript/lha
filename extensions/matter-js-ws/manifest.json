@@ -6,6 +6,11 @@
   "schema": {
     "type": "object",
     "properties": {
+      "dumpNodes": {
+        "type": "boolean",
+        "default": false,
+        "format": "hidden"
+      },
       "url": {
         "title": "The WebSocket server URL",
         "type": "string",

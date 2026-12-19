@@ -119,6 +119,10 @@ extension:subscribeEvent('startup', function()
     return zWaveJs:startListeningWebSocket()
   end):next(function(state)
     onNodes(state.nodes)
+    if config.dumpNodes then
+      logger:info('Z-Wave dumping nodes')
+      File:new('zwave-js.json'):write(json.stringify(state, 2))
+    end
   end)
 end)
 

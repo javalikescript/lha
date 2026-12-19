@@ -70,10 +70,6 @@ return require('jls.lang.class').create(function(zWaveJs)
     return self:sendWebSocket('start_listening'):next(function(result)
       logger:info('Z-Wave start_listening found %d nodes', #result.state.nodes)
       logger:finest('Z-Wave start_listening result: %T', result)
-      if self.dumpNodes then
-        logger:info('Z-Wave dumping nodes')
-        File:new('zwave-js.json'):write(json.stringify(result.state, 2))
-      end
       return result.state
     end)
   end
