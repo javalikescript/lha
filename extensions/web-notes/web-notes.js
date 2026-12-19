@@ -127,7 +127,21 @@ define(['./web-notes.xml', './web-note.xml', './web-draw.xml'], function(notesTe
           }
           var path = this.path + name + getNoteExtension(type);
           return checkPath(path).then(function() {
-            app.toPage(type, path);
+            if (type === 'link') {
+              return promptDialog.ask({
+                title: 'URL',
+                type: 'string'
+              }, 'New link').then(function(url) {
+                return fetch(NOTES_PATH + path, {
+                  method: 'PUT',
+                  body: url
+                });
+              }).then(assertIsOk).then(function() {
+                toaster.toast('Link created');
+              });
+            } else {
+              app.toPage(type, path);
+            }
           });
         }.bind(this)).catch(function(reason) {
           toaster.toast('Fail to create note, ' + reason);
