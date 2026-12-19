@@ -198,7 +198,6 @@ return require('jls.lang.class').create(function(matterJs)
             else
               thing:updatePropertyValue(info.name, value)
             end
-            return
           end
         end
       end
