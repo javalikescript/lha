@@ -34,7 +34,7 @@
     {
       "vendorId": "$ref:/manufacturer/Ikea",
       "productId": 36865,
-      "capabilities": ["OnOffSwitch", "DimmableLight"],
+      "capabilities": ["OnOffSwitch", "DimmableLight", "ColorTemperatureLight"],
       "properties": [
         {
           "path": "1/6/0",
@@ -46,6 +46,11 @@
           "adapter": "$ref:/adapters/level",
           "commandAdapter": "$ref:/adapters/moveToLevel",
           "name": "brightness"
+        },
+        {
+          "path": "1/768/7",
+          "adapter": "$ref:/adapters/mirek",
+          "name": "colorTemperature"
         }
       ]
     },
@@ -91,6 +96,7 @@
     "divideBy100": "$lua:return value / 100",
     "onOff": "$lua:return value and 'on' or 'off'",
     "level": "$lua:return value * 100 // 255",
+    "mirek": "$lua:return utils.mirekToColorTemperature(value)",
     "moveToLevel": "$lua:return 'MoveToLevel', {level = value * 255 // 100, transitionTime = 0, optionsMask = {}, optionsOverride = {}}"
   },
   "manufacturer": {
