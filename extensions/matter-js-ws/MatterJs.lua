@@ -127,6 +127,10 @@ return require('jls.lang.class').create(function(matterJs)
     end)
   end
 
+  function matterJs:isClosed()
+    return not self.webSocket or self.webSocket:isClosed()
+  end
+
   function matterJs:close()
     if self.webSocket then
       self.webSocket:close()
@@ -142,26 +146,23 @@ return require('jls.lang.class').create(function(matterJs)
   end
 
   function matterJs:refresh()
-    if self.webSocket and not self.webSocket:isClosed() then
-      local checkTime = utils.time()
-      local minMsgTime = checkTime - 30
-      for id, msg in pairs(self.msgMap) do
-        if msg.time < minMsgTime then
-          self.msgMap[id] = nil
-          msg.cb('timeout')
-        end
+    local minMsgTime = utils.time() - 30
+    for id, msg in pairs(self.msgMap) do
+      if msg.time < minMsgTime then
+        self.msgMap[id] = nil
+        msg.cb('timeout')
       end
-    else
-      self:startWebSocket()
     end
   end
 
   function matterJs:findDeviceFromNode(node)
     local vendorId = node.attributes['0/40/2']
     local productId = node.attributes['0/40/4']
-    for _, device in ipairs(self.mapping.devices) do
-      if vendorId == device.vendorId and productId == device.productId then
-        return device
+    if vendorId and productId then
+      for _, device in ipairs(self.mapping.devices) do
+        if vendorId == device.vendorId and productId == device.productId then
+          return device
+        end
       end
     end
   end

@@ -19,7 +19,6 @@ local function onNode(node)
       thing = matterJs:createThingFromNode(node, device)
       if thing then
         logger:info('New thing found %s with id %s', thing, id)
-        logger:finest('properties %T', thing, thing:getPropertyDescriptions())
         extension:discoverThing(id, thing)
       else
         thing = false
@@ -31,12 +30,6 @@ local function onNode(node)
       matterJs:updateThing(thing, device, node)
       logger:finest('properties values %T', thing:getPropertyValues())
     end
-  end
-end
-
-local function onNodes(nodes)
-  for _, node in pairs(nodes) do
-    onNode(node)
   end
 end
 
@@ -77,19 +70,39 @@ local function setThingPropertyValue(thing, name, value)
     end
   end
   logFailure('thing or bridge not available')
-  thing:updatePropertyValue(name, value)
+end
+
+local function startListening()
+  matterJs:startWebSocket():next(function()
+    return matterJs:startListeningWebSocket()
+  end):next(function(nodes)
+    logger:info('Connected')
+    for _, node in pairs(nodes) do
+      onNode(node)
+    end
+    local config = extension:getConfiguration()
+    if config.dumpNodes then
+      local filename = 'matterjs-nodes.json'
+      logger:info('dumping nodes in file %s', filename)
+      File:new(filename):write(json.stringify(nodes, 2))
+    end
+  end)
 end
 
 extension:subscribeEvent('things', function()
   logger:info('Looking for things')
   thingsMap = extension:getThingsByDiscoveryKey()
-  for _, thing in pairs(thingsMap) do
+  for id, thing in pairs(thingsMap) do
+    extension:removeDiscoveredThingByKey(id)
     thing.setPropertyValue = setThingPropertyValue
   end
 end)
 
 extension:subscribeEvent('poll', function()
   logger:info('Polling')
+  if matterJs and matterJs:isClosed() then
+    startListening()
+  end
 end)
 
 extension:subscribeEvent('heartbeat', function()
@@ -108,17 +121,7 @@ extension:subscribeEvent('startup', function()
   local mapping = json.decode(mappingFile:readAll())
   matterJs = MatterJs:new(config.url, mapping)
   matterJs:setEventHandler(onNodeEvent)
-  matterJs:startWebSocket():next(function()
-    return matterJs:startListeningWebSocket()
-  end):next(function(nodes)
-    logger:info('Connected')
-    onNodes(nodes)
-    if config.dumpNodes then
-      local filename = 'matterjs-nodes.json'
-      logger:info('dumping nodes in file %s', filename)
-      File:new(filename):write(json.stringify(nodes, 2))
-    end
-  end)
+  startListening()
 end)
 
 extension:subscribeEvent('shutdown', function()

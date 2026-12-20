@@ -139,6 +139,10 @@ return require('jls.lang.class').create(function(zWaveJs)
     end)
   end
 
+  function zWaveJs:isClosed()
+    return not self.webSocket or self.webSocket:isClosed()
+  end
+
   function zWaveJs:close()
     if self.webSocket then
       self.webSocket:close()
@@ -154,17 +158,13 @@ return require('jls.lang.class').create(function(zWaveJs)
   end
 
   function zWaveJs:refresh()
-    if self.webSocket and not self.webSocket:isClosed() then
-      local checkTime = utils.time()
-      local minMsgTime = checkTime - 30
-      for id, zwMsg in pairs(self.zwMsgMap) do
-        if zwMsg.time < minMsgTime then
-          self.zwMsgMap[id] = nil
-          zwMsg.cb('timeout')
-        end
+    local checkTime = utils.time()
+    local minMsgTime = checkTime - 30
+    for id, zwMsg in pairs(self.zwMsgMap) do
+      if zwMsg.time < minMsgTime then
+        self.zwMsgMap[id] = nil
+        zwMsg.cb('timeout')
       end
-    else
-      self:startWebSocket()
     end
   end
 
