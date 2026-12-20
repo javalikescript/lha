@@ -168,7 +168,12 @@
                 </select>
                 <input v-else v-model="editProps[name]" type="text" placeholder="String Value">
               </template>
-              <input v-if="(property.type === 'number') || (property.type === 'integer')" v-model="editProps[name]" number type="number" placeholder="Number Value">
+              <template v-if="property.type === 'number' || property.type === 'integer'">
+                <input v-if="typeof property.minimum === 'number' && typeof property.maximum === 'number'"
+                  v-model="editProps[name]" :title="editProps[name] + ' ' + property.unit"
+                  type="range" :min="property.minimum" :max="property.maximum" :step="property.multipleOf || (property.type === 'integer' ? 1 : 0.01)">
+                <input v-else v-model="editProps[name]" type="number" :title="property.unit" placeholder="Number Value">
+              </template>
               <label v-if="property.type === 'boolean'" class="switch"><input type="checkbox" v-model="editProps[name]"/><span class="slider"></span></label>
             </div>
           </div>
