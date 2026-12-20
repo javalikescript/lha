@@ -24,6 +24,13 @@
     "type": "number",
     "unit": "percent"
   },
+  "co2": {
+    "@type": "ConcentrationProperty",
+    "type": "number",
+    "title": "CO2",
+    "description": "CO2 Concentration in part per million (PPM) good under 1000",
+    "readOnly": true
+  },
   "color": {
     "@type": "ColorProperty",
     "description": "The color as hexadecimal RGB color code",
@@ -133,6 +140,13 @@
     "readOnly": true,
     "title": "Open",
     "type": "boolean"
+  },
+  "pm25": {
+    "@type": "DensityProperty",
+    "type": "number",
+    "title": "PM 2.5",
+    "description": "Particulate matter (μg/m3) good under 15",
+    "readOnly": true
   },
   "presence": {
     "@type": "MotionProperty",
