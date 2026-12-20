@@ -75,7 +75,6 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
       return
     end
     logger:finest('onMessage(%s, %s)', topicName, payload)
-    logger:info('onMessage(%s, #%l)', topicName, payload)
     if #payload == 0 then
       return
     end
