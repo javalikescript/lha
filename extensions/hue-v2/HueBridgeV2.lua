@@ -393,7 +393,7 @@ return require('jls.lang.class').create(function(hueBridge)
             local value = info.path and tables.getPath(resource, info.path)
             local isValue = utils.isValue(value)
             if isValue and info.adapter then
-              value = info.adapter(value)
+              value = info.adapter(value, info)
               isValue = utils.isValue(value)
             end
             if isValue or info.mandatory then
@@ -417,7 +417,7 @@ return require('jls.lang.class').create(function(hueBridge)
         local isValue = utils.isValue(value)
         if isValue then
           if info.adapter then
-            value = info.adapter(value)
+            value = info.adapter(value, info)
             isValue = utils.isValue(value)
           end
           if isValue then

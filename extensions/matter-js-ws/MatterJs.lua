@@ -190,13 +190,13 @@ return require('jls.lang.class').create(function(matterJs)
       for _, info in ipairs(device.properties) do
         if info.path then
           local value = node.attributes[info.path]
-          if utils.isValue(value) then
+          local isValue = utils.isValue(value)
+          if isValue then
             if info.adapter then
-              value = info.adapter(value)
-              if utils.isValue(value) then
-                thing:updatePropertyValue(info.name, value)
-              end
-            else
+              value = info.adapter(value, info)
+              isValue = utils.isValue(value)
+            end
+            if isValue then
               thing:updatePropertyValue(info.name, value)
             end
           end

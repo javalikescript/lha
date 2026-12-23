@@ -46,6 +46,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   --   <base>/<friendly_name>/get  a request to get the device state
   --   <base>/<friendly_name>/availability the device availability as a JSON object
   function zigbee2mqtt:setDevices(devices)
+    logger:finest('setDevices(%l)', devices)
     local topics = {}
     for _, device in ipairs(devices) do
       local friendlyName = device.friendly_name
@@ -96,12 +97,11 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
     elseif relative == 'bridge/logging' then
       logger:finer('%s [%s] %s', message.namespace, message.level, message.message)
     else
-      local entry = self.topics[relative]
-      if entry then
+      if self.topics[relative] then
         self:publishEvent('state', relative, message)
       else
         local friendlyName = string.match(relative, '^(.*)/availability$')
-        if friendlyName then
+        if friendlyName and self.topics[friendlyName] then
           self:publishEvent('availability', friendlyName, message)
         end
       end
@@ -172,7 +172,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
 
   function zigbee2mqtt:requestState(friendlyName, mappingDevice)
     local payload = {}
-    for _, info in ipairs(mappingDevice and mappingDevice.properties or {}) do
+    for _, info in ipairs(mappingDevice.properties) do
       if info.key and info.get then
         payload[info.key] = ''
       end
@@ -184,10 +184,12 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   end
 
   function zigbee2mqtt:findDeviceFromDevice(device)
-    local definition = device.definition or {}
-    for _, mappingDevice in ipairs(self.mapping.devices or {}) do
-      if definition.model == mappingDevice.model and (not mappingDevice.vendor or definition.vendor == mappingDevice.vendor) then
-        return mappingDevice
+    local definition = device.definition
+    if definition then
+      for _, mappingDevice in ipairs(self.mapping.devices) do
+        if definition.model == mappingDevice.model and (not mappingDevice.vendor or definition.vendor == mappingDevice.vendor) then
+          return mappingDevice
+        end
       end
     end
   end
@@ -204,7 +206,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
         thing:addType(capability)
       end
     end
-    for _, info in ipairs(mappingDevice.properties or {}) do
+    for _, info in ipairs(mappingDevice.properties) do
       utils.addThingPropertyFromInfo(thing, info.name, info, device)
     end
     if next(thing:getProperties()) then
@@ -213,20 +215,16 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   end
 
   function zigbee2mqtt:updateThing(thing, mappingDevice, data)
-    for _, info in ipairs(mappingDevice.properties or {}) do
-      local value
-      if info.value ~= nil then
-        value = utils.expand(info.value, data)
-      elseif info.key then
-        value = tables.getPath(data, info.key)
-      else
-        value = tables.getPath(data, info.name)
-      end
-      if utils.isValue(value) then
+    logger:finest('updateThing(%t, %t, %t)', thing, mappingDevice, data)
+    for _, info in ipairs(mappingDevice.properties) do
+      local value = tables.getPath(data, info.key or info.name)
+      local isValue = utils.isValue(value)
+      if isValue then
         if info.adapter then
-          value = info.adapter(value)
+          value = info.adapter(value, info)
+          isValue = utils.isValue(value)
         end
-        if utils.isValue(value) then
+        if isValue then
           thing:updatePropertyValue(info.name, value)
         end
       end
@@ -234,7 +232,7 @@ return require('jls.lang.class').create(function(zigbee2mqtt)
   end
 
   function zigbee2mqtt:setThingValue(friendlyName, mappingDevice, name, value)
-    for _, info in ipairs(mappingDevice.properties or {}) do
+    for _, info in ipairs(mappingDevice.properties) do
       if name == info.name then
         if info.readOnly or (info.metadata and info.metadata.readOnly) then
           return Promise.reject(string.format('The property "%s" is read only', name))

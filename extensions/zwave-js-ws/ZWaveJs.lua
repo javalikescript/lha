@@ -213,7 +213,7 @@ return require('jls.lang.class').create(function(zWaveJs)
         local isValue = utils.isValue(value)
         if isValue then
           if info.adapter then
-            value = info.adapter(value)
+            value = info.adapter(value, info)
             isValue = utils.isValue(value)
           end
           if isValue then

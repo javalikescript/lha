@@ -231,10 +231,6 @@ return require('jls.lang.class').create(function(hueBridge)
     end)
   end
 
-  local function isValue(value)
-    return value ~= nil and value ~= json.null
-  end
-
   function hueBridge:forEachProperty(resource, data, fn)
     local typed = self.mapping.types[resource.type]
     if typed then
@@ -243,7 +239,7 @@ return require('jls.lang.class').create(function(hueBridge)
         if properties then
           for _, info in ipairs(properties) do
             local value = tables.getPath(data, info.path)
-            if isValue(value) then
+            if utils.isValue(value) then
               fn(info, info.name, value)
             end
           end
@@ -292,20 +288,24 @@ return require('jls.lang.class').create(function(hueBridge)
 
   function hueBridge:updateThingResource(thing, resource, data, isEvent)
     self:forEachProperty(resource, data, function(info, name, value)
-      if info.adapter then
-        value = info.adapter(value)
-      end
-      if isValue(value) then
-        local publish = false
-        if isEvent and info.path == 'state/buttonevent' then
-          if value == 'released' then
-            -- simulate a pressed event
-            thing:updatePropertyValue(name, 'pressed')
-          elseif value == 'hold' then
-            publish = true
-          end
+      local isValue = utils.isValue(value)
+      if isValue then
+        if info.adapter then
+          value = info.adapter(value, info)
+          isValue = utils.isValue(value)
         end
-        thing:updatePropertyValue(name, value, publish)
+        if isValue then
+          local publish = false
+          if isEvent and info.path == 'state/buttonevent' then
+            if value == 'released' then
+              -- simulate a pressed event
+              thing:updatePropertyValue(name, 'pressed')
+            elseif value == 'hold' then
+              publish = true
+            end
+          end
+          thing:updatePropertyValue(name, value, publish)
+        end
       end
     end)
   end
