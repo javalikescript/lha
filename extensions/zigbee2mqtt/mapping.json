@@ -8,7 +8,22 @@
       "capabilities": ["PushButton"],
       "properties": [
         "$ref:/property/battery",
-        "$ref:/property/action"
+        {
+          "key": "action",
+          "name": "buttonOn",
+          "title": "Button On",
+          "eventMap": {"on": "short-release", "brightness_move_up": "long-press", "brightness_stop": "long-release"},
+          "metadata": "$ref:/metadata/button",
+          "adapter": "$ref:/adapters/tradfriButton"
+        },
+        {
+          "key": "action",
+          "name": "buttonOff",
+          "title": "Button Off",
+          "eventMap": {"off": "short-release", "brightness_move_down": "long-press", "brightness_stop": "long-release"},
+          "metadata": "$ref:/metadata/button",
+          "adapter": "$ref:/adapters/tradfriButton"
+        }
       ]
     },
     {
@@ -41,11 +56,6 @@
     "battery": {
       "key": "battery",
       "name": "battery"
-    },
-    "action": {
-      "key": "action",
-      "name": "action",
-      "metadata": "$ref:/metadata/action"
     },
     "temperature": {
       "key": "temperature",
@@ -94,19 +104,23 @@
       "adapter": "$lua:return value ~= 0"
     }
   },
+  "adapters": {
+    "tradfriButton": "$lua:local last = context._last; local v = context.eventMap[value]; if v ~= 'long-release' or last == 'long-press' then context._last = v; return v; end"
+  },
   "metadata": {
-    "action": {
+    "button": {
+      "@type": "ButtonEvent",
       "type": "string",
-      "title": "Action",
-      "description": "Triggered action",
+      "title": "Button",
+      "description": "The button is pressed or released",
       "enum": [
-        "on",
-        "off",
-        "brightness_move_up",
-        "brightness_move_down",
-        "brightness_stop"
+        "initial-press",
+        "long-press",
+        "long-release",
+        "short-release"
       ],
-      "readOnly": true
+      "readOnly": true,
+      "writeOnly": true
     },
     "tariffPeriod": {
       "type": "string",
