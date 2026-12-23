@@ -68,7 +68,9 @@ return class.create(Thing, function(engineThing, super)
           end
           prev = property:getValue()
         end
-        property:setValue(value)
+        if not property:isTransient() then
+          property:setValue(value)
+        end
         if publish or prev ~= value then
           self.engine:publishRootChange('data/'..path, value, prev)
         end

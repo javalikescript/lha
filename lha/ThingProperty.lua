@@ -46,6 +46,10 @@ return require('jls.lang.class').create(function(thingProperty)
     return self.metadata.readOnly ~= true
   end
 
+  function thingProperty:isTransient()
+    return self.metadata.readOnly == true and self.metadata.writeOnly == true
+  end
+
   function thingProperty:isConfiguration()
     return self.metadata.configuration == true
   end
